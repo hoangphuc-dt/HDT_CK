@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vui Vẻ Handmade</title>
+<meta name="claude:search" content="Bản thiết kế giao diện hệ thống quản lý cửa hàng handmade Vui Vẻ: đăng nhập, bảng điều khiển, đơn hàng, đặt làm riêng, sản phẩm và kho, công việc chế tác, báo cáo doanh thu, theo dõi đơn của khách.">
+<style>
+:root{
+  --sidebar:#2b3d36; --sidebar-active:#8a6d3f; --accent:#e6a654;
+  --primary:#4f7c66; --primary-hover:#42695a;
+  --bg:#f5f6f2; --card:#ffffff; --text:#14201b; --muted:#6b7a72;
+  --border:#e5e8e3; --soft:#eef5f0; --radius:16px;
+  --ok:#4f7c66; --warn:#b9722b; --info:#3d6e8a; --gray:#8b958f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;outline:none;transition:border-color .15s, box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,124,102,.15)}
+textarea{resize:vertical;min-height:110px}
+label.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border:0;border-radius:12px;background:var(--primary);color:#fff;font-weight:600;cursor:pointer;transition:background .15s, transform .05s;white-space:nowrap}
+.btn:hover{background:var(--primary-hover)}
+.btn:active{transform:translateY(1px)}
+.btn-soft{background:var(--soft);color:var(--primary)}
+.btn-soft:hover{background:#e0eee6}
+.btn-block{width:100%}
+
+/* ---------- Admin shell ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:260px;flex-shrink:0;background:var(--sidebar);color:#e9efeb;display:flex;flex-direction:column;padding:32px 24px 24px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex-shrink:0}
+.brand b{display:block;font-size:17px;letter-spacing:.02em}
+.brand small{color:#a9b8b0;font-size:13px;letter-spacing:.08em}
+.menu-label{font-size:12px;color:#8fa198;letter-spacing:.12em;margin:0 12px 12px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;color:#e4ebe7;text-decoration:none;cursor:pointer;background:none;border:0;text-align:left;font-size:15px;transition:background .15s}
+.nav-item i{font-style:normal;width:18px;text-align:center;color:#c9d6cf;font-size:15px}
+.nav-item:hover{background:rgba(255,255,255,.06)}
+.nav-item.active{background:var(--sidebar-active);color:#f6e7cc}
+.nav-item.active i{color:#f6e7cc}
+.sidebar-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding-top:18px;display:flex;flex-direction:column;gap:12px}
+.sidebar-foot span{color:#e4ebe7;font-size:15px}
+.sidebar-foot button{background:none;border:0;color:#a9b8b0;text-align:left;cursor:pointer;padding:0;font-size:14px}
+.sidebar-foot button:hover{color:#fff}
+
+.main{flex:1;padding:48px 56px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px;flex-wrap:wrap}
+.app-title{font-size:30px;font-weight:800;color:#1f3a2f;letter-spacing:-.01em}
+.app-sub{color:var(--muted);margin-top:6px;font-size:15px}
+.h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.h2-sub{color:var(--muted);margin-top:6px}
+
+.toolbar{display:flex;gap:14px;margin-bottom:24px;align-items:center;flex-wrap:wrap}
+.toolbar .search{flex:1;min-width:260px}
+.toolbar select{width:auto;min-width:180px}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+.card-title{font-size:18px;font-weight:700;margin-bottom:20px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:24px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px 26px}
+.stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.stat .v{display:flex;align-items:baseline;gap:12px;margin-top:16px}
+.stat .num{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.stat .unit{color:var(--muted)}
+.stat .money{font-size:28px;font-weight:800;margin-top:16px}
+.stat .hint{color:var(--muted);margin-top:12px;font-size:14px}
+.stat.warn .num,.stat.warn .money{color:var(--warn)}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;padding:0 16px 14px;border-bottom:1px solid var(--border)}
+td{padding:20px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafbf9}
+td.code{font-weight:600;color:#1f3a2f}
+td.num{text-align:right;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-gray{background:#eef0ee;color:#56635c}
+.b-gold{background:#fbf0de;color:#a86b1f}
+.b-green{background:#e4f1e8;color:#3d6b54}
+.b-blue{background:#e3eff6;color:#2f627e}
+.b-warn{background:#fbe9dc;color:#a0531c}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px}
+.form-grid .full{grid-column:1/-1}
+.form-grid .three{grid-column:span 1}
+.form-actions{display:flex;justify-content:flex-end;margin-top:32px}
+.trio{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px 28px}
+
+.tasks{display:flex;flex-direction:column;gap:20px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px 32px;flex-wrap:wrap}
+.task h3{font-size:18px;font-weight:700;color:#1f3a2f}
+.task p{color:var(--muted);margin-top:14px;line-height:1.7}
+.task .meta{margin-top:10px;color:var(--text)}
+.task-actions{display:flex;flex-direction:column;gap:10px;min-width:240px}
+.task-actions select{background:var(--soft);border-color:transparent;color:var(--primary);font-weight:600}
+
+.filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:24px}
+.filters .field{width:200px}
+.filters .field label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.filters .field select{background:#fff}
+
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.legend{display:flex;gap:24px;color:var(--muted);font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:10px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.chart{display:grid;grid-template-columns:44px 1fr;gap:12px}
+.y-axis{height:260px;display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:12px;text-align:right;padding-bottom:26px}
+.plot{position:relative;height:260px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-around;gap:6px;padding:0 4px}
+.plot::before,.plot::after{content:"";position:absolute;left:0;right:0;border-top:1px dashed #edf0ec}
+.plot::before{top:50%}
+.plot::after{top:0}
+.month{display:flex;flex-direction:column;align-items:center;flex:1;height:100%;justify-content:flex-end;position:relative;z-index:1}
+.bars{display:flex;align-items:flex-end;gap:5px;height:100%}
+.bar{width:16px;border-radius:6px 6px 2px 2px;transition:opacity .15s}
+.bar.g{background:var(--primary)}
+.bar.o{background:var(--accent)}
+.month:hover .bar{opacity:.85}
+.month-label{font-size:12px;color:var(--muted);margin-top:8px;height:18px}
+.x-axis{grid-column:2;display:flex;justify-content:space-around}
+
+/* ---------- Login ---------- */
+.standalone{min-height:100vh;align-items:center;justify-content:center;padding:40px 20px}
+#login.page.active{display:flex}
+.login-card{width:100%;max-width:480px;background:#fff;border:1px solid var(--border);border-radius:28px;padding:56px 56px 40px}
+.login-brand{text-align:center;margin-bottom:44px}
+.login-brand .avatar{width:72px;height:72px;font-size:30px;margin:0 auto 18px}
+.login-brand h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.login-brand p{color:var(--muted);margin-top:10px}
+.login-form{display:flex;flex-direction:column;gap:24px}
+.forgot{align-self:flex-end;color:var(--primary);font-size:14px;text-decoration:none;margin-top:-8px}
+.forgot:hover{text-decoration:underline}
+.login-note{text-align:center;color:var(--muted);font-size:14px;margin-top:36px}
+.login-note a{color:var(--primary);text-decoration:none;font-weight:600}
+
+/* ---------- Customer tracking ---------- */
+#tracking.page.active{display:block;align-items:initial;justify-content:initial;padding:0}
+.site{max-width:1040px;margin:0 auto;padding:40px 32px 72px}
+.site-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:56px}
+.site-logo{font-size:26px;font-weight:800;color:var(--primary);letter-spacing:-.01em;text-decoration:none;cursor:pointer;background:none;border:0;padding:0}
+.site-nav{display:flex;gap:28px;flex-wrap:wrap}
+.site-nav a{color:var(--muted);text-decoration:none;font-size:15px;cursor:pointer}
+.site-nav a:hover,.site-nav a.current{color:var(--text)}
+.site-nav a.current{font-weight:600}
+.site h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.site .lead{color:var(--muted);margin-top:12px;margin-bottom:40px}
+.order-card{padding:44px 48px}
+.order-card h2{font-size:22px;font-weight:700}
+.order-card .desc{color:var(--muted);margin-top:10px}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:56px 0 64px}
+.timeline::before{content:"";position:absolute;left:10px;right:10px;top:10px;height:4px;background:#dfe7e2;border-radius:4px}
+.timeline::after{content:"";position:absolute;left:10px;top:10px;height:4px;width:calc((100% - 20px) * var(--progress,0.5));background:var(--primary);border-radius:4px}
+.step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.dot{width:24px;height:24px;border-radius:50%;background:#dfe7e2;border:4px solid #fff;box-shadow:0 0 0 1px #dfe7e2}
+.step.done .dot{background:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.step.now .dot{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.step span{font-size:15px;color:var(--text)}
+.step.todo span{color:var(--muted)}
+.step:last-child{align-items:flex-end;text-align:right}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.info .k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.info .v{margin-top:14px;font-size:17px}
+.order-card .btn{margin-top:48px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1000px){
+  .sidebar{width:220px;padding:24px 16px}
+  .main{padding:32px 28px}
+  .stats{grid-template-columns:1fr}
+  .trio{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .shell{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative;padding:20px}
+  .menu-label{display:none}
+  .nav{flex-direction:row;overflow-x:auto;gap:6px}
+  .nav-item{white-space:nowrap}
+  .sidebar-foot{display:none}
+  .main{padding:24px 18px}
+  .form-grid,.trio,.info{grid-template-columns:1fr}
+  .timeline{grid-template-columns:1fr;gap:28px;margin:36px 0 44px}
+  .timeline::before,.timeline::after{display:none}
+  .step:last-child{align-items:flex-start;text-align:left}
+  .login-card{padding:40px 28px}
+  .order-card{padding:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 00. ĐĂNG NHẬP ============ -->
+<section class="page standalone" id="login">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="avatar">V</div>
+      <h1>Vui Vẻ Handmade</h1>
+      <p>Đăng nhập vào hệ thống cửa hàng</p>
+    </div>
+    <form class="login-form" onsubmit="event.preventDefault();go('dashboard')">
+      <div>
+        <label class="lbl" for="user">Tên đăng nhập</label>
+        <input id="user" placeholder="Nhập tên đăng nhập" autocomplete="username">
+      </div>
+      <div>
+        <label class="lbl" for="pass">Mật khẩu</label>
+        <input id="pass" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+      </div>
+      <a class="forgot" href="#">Quên mật khẩu?</a>
+      <button class="btn btn-block" type="submit" style="padding:16px">Đăng nhập</button>
+    </form>
+    <p class="login-note">Tài khoản được cấp bởi chủ cửa hàng</p>
+    <p class="login-note" style="margin-top:12px"><a href="javascript:void(0)" onclick="go('tracking')">Xem giao diện khách hàng →</a></p>
+  </div>
+</section>
+
+<!-- ============ ADMIN SHELL ============ -->
+<div class="shell" id="shell" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="avatar">V</div>
+      <div><b>ADMIN</b><small>HANDMADE</small></div>
+    </div>
+    <div class="menu-label">MENU</div>
+    <nav class="nav">
+      <button class="nav-item" data-go="dashboard"><i>▦</i>Bảng điều khiển</button>
+      <button class="nav-item" data-go="orders"><i>▧</i>Đơn hàng</button>
+      <button class="nav-item" data-go="custom"><i>◇</i>Đặt làm riêng</button>
+      <button class="nav-item" data-go="products"><i>▤</i>Sản phẩm</button>
+      <button class="nav-item" data-go="inventory"><i>▥</i>Kho &amp; nguyên liệu</button>
+      <button class="nav-item" data-go="tasks"><i>◷</i>Chế tác</button>
+      <button class="nav-item" data-go="reports"><i>▥</i>Báo cáo</button>
+    </nav>
+    <div class="sidebar-foot">
+      <span>Cửa hàng vui vẻ</span>
+      <button onclick="go('login')">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- 01. BẢNG ĐIỀU KHIỂN -->
+    <section class="page" id="dashboard">
+      <div class="page-head">
+        <div>
+          <div class="app-title">Vui Vẻ Handmade</div>
+          <div class="app-sub">Hệ thống quản lý cửa hàng</div>
+        </div>
+      </div>
+      <div class="page-head">
+        <div>
+          <div class="h2">Bảng điều khiển</div>
+          <div class="h2-sub">Tổng quan hoạt động cửa hàng hôm nay</div>
+        </div>
+        <button class="btn" onclick="go('orders')">+ Tạo đơn hàng</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Đơn hàng mới</div>
+          <div class="v"><span class="num">08</span><span class="unit">đơn cần xử lý</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Đang chế tác</div>
+          <div class="v"><span class="num">04</span><span class="unit">đơn đang làm</span></div>
+        </div>
+        <div class="stat warn">
+          <div class="k">Kho cần chú ý</div>
+          <div class="money">02 nguyên liệu</div>
+          <div class="hint">đang dưới ngưỡng</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Đơn cần theo dõi</div>
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Loại</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="code">VV-101</td><td>Nguyễn Hà</td><td>Đặt làm riêng</td><td><span class="badge b-gold">Đang chế tác</span></td></tr>
+            <tr><td class="code">VV-102</td><td>Trần Minh</td><td>Hàng có sẵn</td><td><span class="badge b-gray">Chờ xác nhận</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. ĐƠN HÀNG -->
+    <section class="page" id="orders">
+      <div class="page-head">
+        <div>
+          <div class="h2">Đơn hàng</div>
+          <div class="h2-sub">Tìm và theo dõi đơn hàng của cửa hàng</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="orderSearch" placeholder="Tìm theo mã đơn hoặc tên khách hàng" oninput="filterTable('orderSearch','orderTable')">
+        <select id="orderStatus" onchange="filterTable('orderSearch','orderTable')">
+          <option value="">Mọi trạng thái</option>
+          <option>Chờ xác nhận</option><option>Đang làm</option><option>Đang giao</option><option>Đã giao</option>
+        </select>
+        <button class="btn" onclick="go('custom')">+ Tạo đơn</button>
+      </div>
+      <div class="card" style="padding:12px 28px">
+        <div class="table-wrap">
+        <table id="orderTable">
+          <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày tạo</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="code">VV-101</td><td>Nguyễn Hà</td><td>01/12/2026</td><td>250.000₫</td><td><span class="badge b-gold">Đang làm</span></td></tr>
+            <tr><td class="code">VV-102</td><td>Trần Minh</td><td>01/12/2026</td><td>250.000₫</td><td><span class="badge b-gray">Chờ xác nhận</span></td></tr>
+            <tr><td class="code">VV-103</td><td>Lê Thảo</td><td>01/12/2026</td><td>250.000₫</td><td><span class="badge b-green">Đã giao</span></td></tr>
+            <tr><td class="code">VV-104</td><td>Phạm An</td><td>01/12/2026</td><td>250.000₫</td><td><span class="badge b-blue">Đang giao</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. ĐẶT LÀM RIÊNG -->
+    <section class="page" id="custom">
+      <div class="page-head">
+        <div>
+          <div class="h2">Tạo đơn đặt làm riêng</div>
+          <div class="h2-sub">Ghi nhận yêu cầu sản phẩm theo ý tưởng của khách</div>
+        </div>
+      </div>
+      <div class="card" style="padding:40px">
+        <form class="form-grid" onsubmit="event.preventDefault();go('orders')">
+          <div>
+            <label class="lbl" for="c1">Khách hàng</label>
+            <input id="c1" placeholder="Tên hoặc số điện thoại">
+          </div>
+          <div>
+            <label class="lbl" for="c2">Tên sản phẩm</label>
+            <input id="c2" placeholder="Ví dụ: Móc khóa len hình mèo">
+          </div>
+          <div class="full">
+            <label class="lbl" for="c3">Mô tả yêu cầu</label>
+            <textarea id="c3" placeholder="Màu sắc, kích thước, mẫu tham khảo hoặc lưu ý khác"></textarea>
+          </div>
+          <div class="trio">
+            <div>
+              <label class="lbl" for="c4">Số lượng</label>
+              <input id="c4" type="number" min="1" value="1">
+            </div>
+            <div>
+              <label class="lbl" for="c5">Ngày hẹn</label>
+              <input id="c5" type="date">
+            </div>
+            <div>
+              <label class="lbl" for="c6">Tiền cọc</label>
+              <input id="c6" placeholder="Nhập số tiền">
+            </div>
+          </div>
+          <div class="full form-actions">
+            <button class="btn" type="submit">Lưu và chuyển chế tác</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 04. SẢN PHẨM -->
+    <section class="page" id="products">
+      <div class="page-head">
+        <div>
+          <div class="h2">Sản phẩm</div>
+          <div class="h2-sub">Danh sách sản phẩm có sẵn của cửa hàng</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="prodSearch" placeholder="Tìm sản phẩm" oninput="filterTable('prodSearch','prodTable')">
+        <button class="btn">+ Thêm sản phẩm</button>
+      </div>
+      <div class="card" style="padding:12px 28px">
+        <div class="table-wrap">
+        <table id="prodTable">
+          <thead><tr><th>Tên sản phẩm</th><th>Giá</th><th>Tồn kho</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="code">Móc khóa len</td><td>Chưa cập nhật</td><td>12 cái</td><td><span class="badge b-green">Còn hàng</span></td></tr>
+            <tr><td class="code">Nến thơm</td><td>Chưa cập nhật</td><td>8 hũ</td><td><span class="badge b-green">Còn hàng</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. KHO & NGUYÊN LIỆU -->
+    <section class="page" id="inventory">
+      <div class="page-head">
+        <div>
+          <div class="h2">Sản phẩm và kho</div>
+          <div class="h2-sub">Theo dõi hàng hóa và nguyên vật liệu</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="invSearch" placeholder="Tìm sản phẩm hoặc nguyên liệu" oninput="filterTable('invSearch','invTable')">
+        <button class="btn">+ Thêm sản phẩm / nguyên liệu</button>
+      </div>
+      <div class="card" style="padding:12px 28px">
+        <div class="table-wrap">
+        <table id="invTable">
+          <thead><tr><th>Tên</th><th>Loại</th><th>Số lượng</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="code">Móc khóa len</td><td>Sản phẩm</td><td>12 cái</td><td><span class="badge b-green">Còn hàng</span></td></tr>
+            <tr><td class="code">Nến thơm</td><td>Sản phẩm</td><td>8 hũ</td><td><span class="badge b-green">Còn hàng</span></td></tr>
+            <tr><td class="code">Len cotton</td><td>Nguyên liệu</td><td>3 cuộn</td><td><span class="badge b-warn">Sắp hết</span></td></tr>
+            <tr><td class="code">Hạt gỗ</td><td>Nguyên liệu</td><td>20 hạt</td><td><span class="badge b-green">Còn hàng</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. CÔNG VIỆC CHẾ TÁC -->
+    <section class="page" id="tasks">
+      <div class="page-head">
+        <div>
+          <div class="h2">Công việc chế tác</div>
+          <div class="h2-sub">Các đơn được giao cho thợ thủ công</div>
+        </div>
+      </div>
+      <div class="tasks">
+        <div class="card task">
+          <div>
+            <h3>VV-101 · Móc khóa len hình mèo</h3>
+            <p class="meta">Yêu cầu: màu kem, mắt nâu · Số lượng: 2</p>
+            <p>Hạn hoàn thành: 15/12/2026</p>
+          </div>
+          <div class="task-actions">
+            <select aria-label="Cập nhật trạng thái">
+              <option>Cập nhật trạng thái</option>
+              <option>Bắt đầu chế tác</option>
+              <option>Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <div class="card task">
+          <div>
+            <h3>VV-102 · Túi len mini</h3>
+            <p class="meta">Yêu cầu: màu xanh rêu, quai dài</p>
+            <p>Hạn hoàn thành: 18/12/2026</p>
+          </div>
+          <div class="task-actions">
+            <button class="btn btn-soft btn-block">Bắt đầu chế tác</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. BÁO CÁO DOANH THU -->
+    <section class="page" id="reports">
+      <div class="page-head">
+        <div>
+          <div class="h2">Báo cáo doanh thu</div>
+          <div class="h2-sub">Xem tổng hợp theo khoảng thời gian</div>
+        </div>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <label for="fromM">Từ tháng</label>
+          <select id="fromM"><option>01/2026</option><option>02/2026</option><option>03/2026</option></select>
+        </div>
+        <div class="field">
+          <label for="toM">Đến tháng</label>
+          <select id="toM"><option>02/2026</option><option>03/2026</option><option>12/2026</option></select>
+        </div>
+        <button class="btn">Xem báo cáo</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Tổng doanh thu</div><div class="money">4.250.000₫</div></div>
+        <div class="stat"><div class="k">Hàng có sẵn</div><div class="money">2.800.000₫</div></div>
+        <div class="stat"><div class="k">Đặt làm riêng</div><div class="money">1.450.000₫</div></div>
+      </div>
+
+      <div class="card">
+        <div class="chart-head">
+          <div class="card-title" style="margin:0">Doanh thu theo tháng</div>
+          <div class="legend">
+            <span><i style="background:var(--primary)"></i>Hàng có sẵn</span>
+            <span><i style="background:var(--accent)"></i>Đặt làm riêng</span>
+          </div>
+        </div>
+        <div class="chart">
+          <div class="y-axis"><span>500k</span><span>250k</span><span>0</span></div>
+          <div class="plot" id="plot"></div>
+          <div></div>
+          <div class="x-axis" id="xaxis"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ 08. KHÁCH HÀNG THEO DÕI ĐƠN ============ -->
+<section class="page standalone" id="tracking">
+  <div class="site">
+    <header class="site-head">
+      <button class="site-logo" onclick="go('dashboard')">Vui Vẻ Handmade</button>
+      <nav class="site-nav">
+        <a>Sản phẩm</a>
+        <a class="current">Đơn hàng của tôi</a>
+        <a>Tài khoản</a>
+      </nav>
+    </header>
+
+    <h1>Đơn hàng của tôi</h1>
+    <p class="lead">Theo dõi tình trạng đơn hàng của bạn</p>
+
+    <div class="card order-card">
+      <h2>Đơn hàng VV-101</h2>
+      <p class="desc">Móc khóa len hình mèo · Số lượng 2</p>
+
+      <div class="timeline" id="timeline" style="--progress:.333">
+        <div class="step done"><div class="dot"></div><span>Đã tiếp nhận</span></div>
+        <div class="step done"><div class="dot"></div><span>Đang chế tác</span></div>
+        <div class="step now"><div class="dot"></div><span>Chờ giao hàng</span></div>
+        <div class="step todo"><div class="dot"></div><span>Hoàn tất</span></div>
+      </div>
+
+      <div class="info">
+        <div><div class="k">Ngày hẹn</div><div class="v">15/12/2026</div></div>
+        <div><div class="k">Thanh toán</div><div class="v">Đã cọc</div></div>
+        <div><div class="k">Tổng tiền</div><div class="v">450.000₫</div></div>
+      </div>
+
+      <button class="btn btn-soft">Xem chi tiết đơn</button>
+    </div>
+  </div>
+</section>
+
+<script>
+// ---------- Điều hướng ----------
+const ADMIN_PAGES = ['dashboard','orders','custom','products','inventory','tasks','reports'];
+
+function go(id){
+  const page = document.getElementById(id);
+  if(!page) return;
+  const standalone = page.classList.contains('standalone');
+  document.getElementById('shell').hidden = standalone;
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p === page));
+  document.querySelectorAll('[data-go]').forEach(n => n.classList.toggle('active', n.dataset.go === id));
+  window.scrollTo(0,0);
+  if(id === 'reports') drawChart();
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+// ---------- Tìm kiếm bảng ----------
+function filterTable(inputId, tableId){
+  const q = document.getElementById(inputId).value.trim().toLowerCase();
+  const statusEl = document.getElementById('orderStatus');
+  const status = (tableId === 'orderTable' && statusEl) ? statusEl.value : '';
+  document.querySelectorAll('#' + tableId + ' tbody tr').forEach(tr => {
+    const text = tr.innerText.toLowerCase();
+    const okText = !q || text.includes(q);
+    const okStatus = !status || text.includes(status.toLowerCase());
+    tr.style.display = (okText && okStatus) ? '' : 'none';
+  });
+}
+
+// ---------- Biểu đồ doanh thu (đơn vị: nghìn đồng) ----------
+const MAX = 500;
+const ready = [196,216,246,206,234,223,223,246,234,234,246,234];
+const custom = [96,96,120,110,120,100,120,126,126,126,136,146];
+
+function drawChart(){
+  const plot = document.getElementById('plot');
+  const xaxis = document.getElementById('xaxis');
+  if(plot.children.length) return;
+  for(let i=0;i<12;i++){
+    const m = document.createElement('div');
+    m.className = 'month';
+    m.innerHTML =
+      '<div class="bars">' +
+        '<div class="bar g" title="Hàng có sẵn: ' + ready[i] + 'k" style="height:' + (ready[i]/MAX*100) + '%"></div>' +
+        '<div class="bar o" title="Đặt làm riêng: ' + custom[i] + 'k" style="height:' + (custom[i]/MAX*100) + '%"></div>' +
+      '</div>';
+    plot.appendChild(m);
+    const lbl = document.createElement('div');
+    lbl.className = 'month-label';
+    lbl.textContent = 'T' + (i+1);
+    xaxis.appendChild(lbl);
+  }
+}
+
+// Khởi động ở trang đăng nhập
+go('login');
+</script>
+</body>
+</html>
