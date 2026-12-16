@@ -1,0 +1,3 @@
+backend/config/database.php
+uploads/products/*
+!uploads/products/.gitkeep

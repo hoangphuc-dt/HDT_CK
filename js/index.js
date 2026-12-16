@@ -19,9 +19,9 @@ function filterTable(inputId, tableId){
   const statusEl = document.getElementById('orderStatus');
   const status = (tableId === 'orderTable' && statusEl) ? statusEl.value : '';
   document.querySelectorAll('#' + tableId + ' tbody tr').forEach(tr => {
-    const text = tr.innerText.toLowerCase();
+    const text = (tableId === 'orderTable' && tr.dataset.search ? tr.dataset.search : tr.innerText).toLowerCase();
     const okText = !q || text.includes(q);
-    const okStatus = !status || text.includes(status.toLowerCase());
+    const okStatus = !status || (tr.dataset.status ? tr.dataset.status === status : text.includes(status.toLowerCase()));
     tr.style.display = (okText && okStatus) ? '' : 'none';
   });
 }

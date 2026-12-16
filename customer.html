@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vui Vẻ Handmade</title>
+<meta name="claude:search" content="Bản thiết kế giao diện hệ thống quản lý cửa hàng handmade Vui Vẻ: đăng nhập, bảng điều khiển, đơn hàng, đặt làm riêng, sản phẩm và kho, công việc chế tác, báo cáo doanh thu, theo dõi đơn của khách.">
+<link rel="stylesheet" href="css/index.css">
+
+</head>
+<body>
+
+<section class="shell" id="shell" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="avatar">V</div><div><b>KHÁCH HÀNG</b><small>HANDMADE</small></div></div>
+    <div class="menu-label">TÀI KHOẢN</div>
+    <nav class="nav">
+      <button class="nav-item" data-go="products"><i>▤</i>Sản phẩm</button>
+      <button class="nav-item" data-go="custom"><i>◇</i>Đặt làm riêng</button>
+      <button class="nav-item" data-go="tracking"><i>◷</i>Đơn hàng của tôi</button>
+      <button class="nav-item" data-go="account"><i>○</i>Tài khoản cá nhân</button>
+    </nav>
+    <div class="sidebar-foot"><span></span><button onclick="handleLogout()">Đăng xuất</button></div>
+  </aside>
+  <main class="main">
+    <section class="page" id="products">
+      <div class="page-head"><div><div class="h2">Sản phẩm</div><div class="h2-sub">Chọn món bạn yêu thích để thêm vào giỏ hàng</div></div><button class="btn" type="button" id="openCartButton">Giỏ hàng (<span id="cartCount">0</span>)</button></div>
+      <div class="toolbar"><input class="search" id="prodSearch" placeholder="Tìm sản phẩm"></div>
+      <div id="productCatalog" class="product-catalog"><p>Đang tải sản phẩm...</p></div>
+    </section>
+    <section class="page" id="custom">
+      <div class="page-head"><div><div class="h2">Đặt làm riêng</div><div class="h2-sub">Mô tả sản phẩm bạn muốn đặt</div></div></div>
+      <div class="card" style="padding:32px"><p>Yêu cầu sẽ được gửi đến cửa hàng để xác nhận giá và tiền cọc trước khi bắt đầu chế tác.</p>
+      <form id="customOrderForm" class="form-grid">
+        <div><label class="lbl" for="customProductName">Tên sản phẩm</label><input id="customProductName" name="tenSanPham" required maxlength="200" placeholder="Ví dụ: Móc khóa len hình mèo"></div>
+        <div><label class="lbl" for="customQuantity">Số lượng</label><input id="customQuantity" name="soLuong" type="number" min="1" max="999" value="1" required></div>
+        <div class="full"><label class="lbl" for="customDescription">Mô tả yêu cầu</label><textarea id="customDescription" name="moTa" required maxlength="5000" placeholder="Mẫu tham khảo, kiểu dáng và các lưu ý..."></textarea></div>
+        <div class="trio"><div><label class="lbl" for="customColor">Màu sắc</label><input id="customColor" name="mauSac" maxlength="100"></div><div><label class="lbl" for="customSize">Kích thước</label><input id="customSize" name="kichThuoc" maxlength="100"></div><div><label class="lbl" for="customDueDate">Ngày hẹn mong muốn</label><input id="customDueDate" name="ngayHen" type="date"></div></div>
+        <p id="customOrderError" class="full" role="alert"></p>
+        <div class="full form-actions"><button class="btn" type="submit">Gửi yêu cầu</button></div>
+      </form></div>
+    </section>
+    <section class="page" id="tracking">
+      <div class="page-head"><div><div class="h2">Đơn hàng của tôi</div><div class="h2-sub">Theo dõi các đơn hàng bạn đã đặt</div></div></div>
+      <div id="customerOrderList" class="customer-order-list"><p>Đang tải đơn hàng...</p></div>
+    </section>
+    <section class="page" id="account">
+      <div class="page-head"><div><div class="h2">Tài khoản cá nhân</div><div class="h2-sub">Thông tin tài khoản đang đăng nhập</div></div></div>
+      <div class="card account-card"><div class="account-row"><span>Họ tên</span><strong id="accountName">—</strong></div><div class="account-row"><span>Tên đăng nhập</span><strong id="accountUsername">—</strong></div><div class="account-row"><span>Vai trò</span><strong id="accountRole">—</strong></div><button class="btn btn-soft" type="button" onclick="handleLogout()">Đăng xuất</button></div>
+    </section>
+  </main>
+</section><dialog id="cartDialog" class="product-dialog">
+  <div class="product-form">
+    <h2>Giỏ hàng</h2>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-total"><span>Tạm tính</span><strong id="cartTotal">0₫</strong></div>
+    <label class="cart-note-label" for="orderNote">Ghi chú cho cửa hàng (không bắt buộc)</label>
+    <textarea id="orderNote" rows="2" maxlength="1000" placeholder="Lưu ý về đơn hàng"></textarea>
+    <p class="cart-note">Đơn hàng được ghi nhận với trạng thái chờ xử lý; cửa hàng sẽ liên hệ để xác nhận. Thanh toán online chưa được tích hợp.</p>
+    <p id="checkoutError" class="cart-note" role="alert"></p>
+    <div class="product-dialog-actions"><button class="btn btn-soft" type="button" id="closeCartButton">Tiếp tục xem</button><button class="btn" type="button" id="checkoutButton">Đặt hàng</button></div>
+  </div>
+</dialog>
+
+
+<dialog id="productDialog" class="product-dialog">
+  <form id="productForm" class="product-form" enctype="multipart/form-data">
+    <h2 id="productDialogTitle">Thêm sản phẩm</h2>
+    <input type="hidden" name="maSanPham">
+    <label>Tên sản phẩm *<input name="tenSanPham" maxlength="200" required></label>
+    <div class="product-form-grid">
+      <label>Loại sản phẩm<input name="loaiSanPham" maxlength="100"></label>
+      <label>Chất liệu<input name="chatLieu" maxlength="100"></label>
+      <label>Hình thức bán<input name="hinhThucBan" maxlength="100" placeholder="Bán sẵn / Đặt làm"></label>
+      <label>Giá bán<input name="giaBan" type="number" min="0" step="0.01" value="0" required></label>
+      <label>Số lượng tồn<input name="soLuongTon" type="number" min="0" step="1" value="0" required></label>
+      <label>Trạng thái<select name="trangThai"><option>Đang bán</option><option>Ngừng bán</option></select></label>
+    </div>
+    <label>Mô tả<textarea name="moTa" rows="3"></textarea></label>
+    <label>Ảnh sản phẩm<input name="hinhAnh" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <label id="removeImageWrap" hidden><input name="xoaHinhAnh" type="checkbox" value="1"> Xóa ảnh hiện tại</label>
+    <p id="productFormError" role="alert"></p>
+    <div class="product-dialog-actions"><button class="btn btn-soft" type="button" id="cancelProductBtn">Hủy</button><button class="btn" type="submit">Lưu</button></div>
+  </form>
+</dialog>
+
+<dialog id="productDetailDialog" class="product-dialog product-detail-dialog">
+  <div class="product-form">
+    <h2 id="productDetailTitle">Chi tiết sản phẩm</h2>
+    <img id="productDetailImage" class="product-detail-image" alt="Ảnh sản phẩm" hidden>
+    <dl id="productDetailFields" class="product-detail-fields"></dl>
+    <div class="product-dialog-actions"><button class="btn btn-soft" type="button" id="closeProductDetailBtn">Đóng</button></div>
+  </div>
+</dialog>
+
+<script src="js/index.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/products.js" defer></script>
+<script src="js/orders.js" defer></script>
+</body>
+</html>
+
+
