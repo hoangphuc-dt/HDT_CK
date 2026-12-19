@@ -6,6 +6,10 @@
 <title>Vui Vẻ Handmade</title>
 <meta name="claude:search" content="Bản thiết kế giao diện hệ thống quản lý cửa hàng handmade Vui Vẻ: đăng nhập, bảng điều khiển, đơn hàng, đặt làm riêng, sản phẩm và kho, công việc chế tác, báo cáo doanh thu, theo dõi đơn của khách.">
 <link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/footer.css">
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
 
 </head>
 <body>
@@ -32,10 +36,12 @@
       <div class="page-head"><div><div class="h2">Đặt làm riêng</div><div class="h2-sub">Mô tả sản phẩm bạn muốn đặt</div></div></div>
       <div class="card" style="padding:32px"><p>Yêu cầu sẽ được gửi đến cửa hàng để xác nhận giá và tiền cọc trước khi bắt đầu chế tác.</p>
       <form id="customOrderForm" class="form-grid">
-        <div><label class="lbl" for="customProductName">Tên sản phẩm</label><input id="customProductName" name="tenSanPham" required maxlength="200" placeholder="Ví dụ: Móc khóa len hình mèo"></div>
-        <div><label class="lbl" for="customQuantity">Số lượng</label><input id="customQuantity" name="soLuong" type="number" min="1" max="999" value="1" required></div>
-        <div class="full"><label class="lbl" for="customDescription">Mô tả yêu cầu</label><textarea id="customDescription" name="moTa" required maxlength="5000" placeholder="Mẫu tham khảo, kiểu dáng và các lưu ý..."></textarea></div>
-        <div class="trio"><div><label class="lbl" for="customColor">Màu sắc</label><input id="customColor" name="mauSac" maxlength="100"></div><div><label class="lbl" for="customSize">Kích thước</label><input id="customSize" name="kichThuoc" maxlength="100"></div><div><label class="lbl" for="customDueDate">Ngày hẹn mong muốn</label><input id="customDueDate" name="ngayHen" type="date"></div></div>
+        <div><label class="lbl" for="customCustomer">Khách hàng</label><input id="customCustomer" readonly></div>
+        <div><label class="lbl" for="customProductName">Tên sản phẩm</label><select id="customProductName" name="tenSanPham" required><option value="">Đang tải danh sách sản phẩm...</option></select></div>
+        <div><label class="lbl" for="customColor">Màu sắc</label><div class="color-choice"><span id="customColorSwatch" class="color-swatch" aria-hidden="true"></span><select id="customColor" name="mauSac"><option value="">Chọn màu (không bắt buộc)</option><option>Đỏ</option><option>Xanh lá</option><option>Xanh rêu</option><option>Vàng</option><option>Cam</option><option>Xanh dương</option><option>Xanh aqua</option><option>Đen</option><option>Trắng</option><option>Nâu</option><option>Hồng</option><option>Tím</option></select></div></div>
+        <div><label class="lbl" for="customSize">Kích thước</label><input id="customSize" name="kichThuoc" maxlength="100" placeholder="Ví dụ: 20 cm, 15 × 10 cm, size M"><small style="display:block;color:var(--muted);margin-top:6px">Tùy sản phẩm, ghi bằng cm, mm hoặc size (S/M/L). Có thể để trống nếu không áp dụng.</small></div>
+        <div class="full"><label class="lbl" for="customDescription">Mô tả yêu cầu</label><textarea id="customDescription" name="moTa" required maxlength="1000" placeholder="Mẫu tham khảo, kiểu dáng và các lưu ý..."></textarea></div>
+        <div class="trio"><div><label class="lbl" for="customQuantity">Số lượng</label><input id="customQuantity" name="soLuong" type="number" min="1" max="50" step="1" value="1" required></div><div><label class="lbl" for="customDueDate">Ngày hẹn</label><input id="customDueDate" name="ngayHen" type="date" required></div><div><label class="lbl">Tiền cọc</label><input value="20% tổng thanh toán" readonly></div></div>
         <p id="customOrderError" class="full" role="alert"></p>
         <div class="full form-actions"><button class="btn" type="submit">Gửi yêu cầu</button></div>
       </form></div>
@@ -96,8 +102,59 @@
 <script src="js/index.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/products.js" defer></script>
-<script src="js/orders.js" defer></script>
+<script src="js/orders.js?v=20261218-4" defer></script>
 </body>
+<footer class="site-footer">
+    <div class="footer-container">
+
+        <!-- Thông tin cửa hàng -->
+        <div class="footer-info">
+            <h3>Vui Vẻ Handmade</h3>
+            <p>
+                Mang niềm vui và sự sáng tạo đến với
+                những sản phẩm handmade độc đáo.
+            </p>
+        </div>
+
+        <!-- Thông tin liên hệ -->
+        <div class="footer-contact">
+            <h4>Thông tin liên hệ</h4>
+
+            <a href="https://zalo.me/0978926634"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="contact-item zalo">
+                <i class="fa-solid fa-comment-dots"></i>
+                <span>Zalo: 0978926634</span>
+            </a>
+
+            <a href="https://www.facebook.com/vhv.minh/"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="contact-item facebook">
+                <i class="fa-brands fa-facebook"></i>
+                <span>Facebook: Vũ Minh</span>
+            </a>
+
+            <a href="tel:0978926634"
+               class="contact-item phone">
+                <i class="fa-solid fa-phone"></i>
+                <span>Điện thoại: 0978926634</span>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Bản quyền -->
+    <div class="footer-bottom">
+        <p>
+            &copy; 2026 Vui Vẻ Handmade.
+            All rights reserved.
+        </p>
+    </div>
+</footer>
+
+
 </html>
 
 

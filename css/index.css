@@ -58,6 +58,7 @@ label.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;colo
 .card-title{font-size:18px;font-weight:700;margin-bottom:20px}
 
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:24px}
+.dashboard-stats-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}
 .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px 26px}
 .stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 .stat .v{display:flex;align-items:baseline;gap:12px;margin-top:16px}
@@ -219,6 +220,9 @@ td.num{text-align:right;white-space:nowrap}
 .customer-order-total{text-align:right;font-weight:800;font-size:18px}
 .order-status-select{max-width:150px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff}
 .btn-danger{border:1px solid #e4b8b5;background:#fff;color:#a8322a}
+.color-choice{display:flex;align-items:center;gap:10px}
+.color-choice select{flex:1;min-width:0}
+.color-swatch{width:24px;height:24px;flex:0 0 24px;border:1px solid #b8c0ba;border-radius:50%;background:transparent}
 #productFormError{min-height:0;margin:0;color:#a8322a}
 @media(max-width:600px){.product-form-grid{grid-template-columns:1fr}.product-form{padding:22px}}
 

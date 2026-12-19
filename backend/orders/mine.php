@@ -11,8 +11,9 @@ if (empty($user['maKhachHang'])) {
 
 $pdo = getDB();
 $ordersStmt = $pdo->prepare(
-    'SELECT maDonHang, ngayTao, loaiDon, tongTien, tienCoc, trangThaiDon, ghiChu
-     FROM DonHang WHERE maKhachHang = :customer ORDER BY ngayTao DESC, maDonHang DESC'
+    "SELECT d.maDonHang, d.ngayTao, d.loaiDon, d.tongTien, d.tienCoc, d.trangThaiDon, d.ghiChu,
+            COALESCE((SELECT SUM(t.soTien) FROM ThanhToan t WHERE t.maDonHang = d.maDonHang AND t.loaiKhoan = 'Đặt cọc' AND t.trangThai = 'Thành công'), 0) AS tienCocDaNhan
+     FROM DonHang d WHERE d.maKhachHang = :customer ORDER BY d.ngayTao DESC, d.maDonHang DESC"
 );
 $ordersStmt->execute([':customer' => $user['maKhachHang']]);
 $orders = $ordersStmt->fetchAll();

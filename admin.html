@@ -6,6 +6,9 @@
 <title>Vui Vẻ Handmade</title>
 <meta name="claude:search" content="Bản thiết kế giao diện hệ thống quản lý cửa hàng handmade Vui Vẻ: đăng nhập, bảng điều khiển, đơn hàng, đặt làm riêng, sản phẩm và kho, công việc chế tác, báo cáo doanh thu, theo dõi đơn của khách.">
 <link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/footer.css">
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 </head>
 <body>
@@ -25,7 +28,7 @@
       <button class="nav-item" data-go="inventory"><i>▥</i>Kho &amp; nguyên liệu</button>
       <button class="nav-item" data-go="tasks"><i>◷</i>Chế tác</button>
       <button class="nav-item" data-go="reports"><i>▥</i>Báo cáo</button>
-      <button class="nav-item" data-go="tracking"><i>◷</i>Đơn hàng của tôi</button>
+      <button class="nav-item" data-go="accounts"><i>♙</i>Quản lý tài khoản</button>
       <button class="nav-item" data-go="account"><i>○</i>Tài khoản cá nhân</button>
     </nav>
     <div class="sidebar-foot">
@@ -52,20 +55,15 @@
         <button class="btn" onclick="go('orders')">+ Tạo đơn hàng</button>
       </div>
 
-      <div class="stats">
-        <div class="stat">
-          <div class="k">Đơn hàng mới</div>
-          <div class="v"><span class="num">08</span><span class="unit">đơn cần xử lý</span></div>
-        </div>
-        <div class="stat">
-          <div class="k">Đang chế tác</div>
-          <div class="v"><span class="num">04</span><span class="unit">đơn đang làm</span></div>
-        </div>
-        <div class="stat warn">
-          <div class="k">Kho cần chú ý</div>
-          <div class="money">02 nguyên liệu</div>
-          <div class="hint">đang dưới ngưỡng</div>
-        </div>
+      <div class="stats dashboard-stats">
+        <div class="stat"><div class="k">Đơn cần xử lý</div><div class="v"><span class="num" id="dashPending">—</span><span class="unit">đơn</span></div></div>
+        <div class="stat"><div class="k">Đang chế tác</div><div class="v"><span class="num" id="dashCrafting">—</span><span class="unit">đơn</span></div></div>
+        <div class="stat"><div class="k">Chờ giao hàng</div><div class="v"><span class="num" id="dashDelivery">—</span><span class="unit">đơn</span></div></div>
+      </div>
+      <div class="stats dashboard-stats dashboard-stats-secondary">
+        <div class="stat"><div class="k">Tiền cọc thu tháng này</div><div class="money" id="dashDeposits">—</div><div class="hint">Các khoản cọc đã xác nhận</div></div>
+        <div class="stat"><div class="k">Tiền thu từ đơn hoàn tất tháng này</div><div class="money" id="dashCompletedPayments">—</div><div class="hint">Phần thanh toán còn lại khi đơn hoàn tất</div></div>
+        <div class="stat warn"><div class="k">Nguyên liệu cần chú ý</div><div class="money" id="dashLowStock">—</div><div class="hint">Đang bằng hoặc dưới ngưỡng cảnh báo</div></div>
       </div>
 
       <div class="card">
@@ -73,10 +71,7 @@
         <div class="table-wrap">
         <table>
           <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Loại</th><th>Trạng thái</th></tr></thead>
-          <tbody>
-            <tr><td class="code">VV-101</td><td>Nguyễn Hà</td><td>Đặt làm riêng</td><td><span class="badge b-gold">Đang chế tác</span></td></tr>
-            <tr><td class="code">VV-102</td><td>Trần Minh</td><td>Hàng có sẵn</td><td><span class="badge b-gray">Chờ xác nhận</span></td></tr>
-          </tbody>
+          <tbody id="dashboardRecentOrders"><tr><td colspan="4">Đang tải dữ liệu...</td></tr></tbody>
         </table>
         </div>
       </div>
@@ -113,41 +108,12 @@
       <div class="page-head">
         <div>
           <div class="h2">Tạo đơn đặt làm riêng</div>
-          <div class="h2-sub">Ghi nhận yêu cầu sản phẩm theo ý tưởng của khách</div>
+        <div class="h2-sub">Tiếp nhận yêu cầu của khách, nhập mã đơn và thanh toán để chuyển chế tác</div>
         </div>
       </div>
       <div class="card" style="padding:40px">
-        <form class="form-grid" onsubmit="event.preventDefault();go('orders')">
-          <div>
-            <label class="lbl" for="c1">Khách hàng</label>
-            <input id="c1" placeholder="Tên hoặc số điện thoại">
-          </div>
-          <div>
-            <label class="lbl" for="c2">Tên sản phẩm</label>
-            <input id="c2" placeholder="Ví dụ: Móc khóa len hình mèo">
-          </div>
-          <div class="full">
-            <label class="lbl" for="c3">Mô tả yêu cầu</label>
-            <textarea id="c3" placeholder="Màu sắc, kích thước, mẫu tham khảo hoặc lưu ý khác"></textarea>
-          </div>
-          <div class="trio">
-            <div>
-              <label class="lbl" for="c4">Số lượng</label>
-              <input id="c4" type="number" min="1" value="1">
-            </div>
-            <div>
-              <label class="lbl" for="c5">Ngày hẹn</label>
-              <input id="c5" type="date">
-            </div>
-            <div>
-              <label class="lbl" for="c6">Tiền cọc</label>
-              <input id="c6" placeholder="Nhập số tiền">
-            </div>
-          </div>
-          <div class="full form-actions">
-            <button class="btn" type="submit">Lưu và chuyển chế tác</button>
-          </div>
-        </form>
+        <button class="btn btn-soft" type="button" onclick="loadCustomWorkflow()">Tải lại yêu cầu</button>
+        <div id="customRequestList"><p>Đang tải yêu cầu...</p></div>
       </div>
     </section>
 
@@ -183,18 +149,13 @@
       </div>
       <div class="toolbar">
         <input class="search" id="invSearch" placeholder="Tìm sản phẩm hoặc nguyên liệu" oninput="filterTable('invSearch','invTable')">
-        <button class="btn">+ Thêm sản phẩm / nguyên liệu</button>
+        <button class="btn" id="addMaterialBtn" type="button">+ Thêm nguyên liệu</button>
       </div>
       <div class="card" style="padding:12px 28px">
         <div class="table-wrap">
         <table id="invTable">
-          <thead><tr><th>Tên</th><th>Loại</th><th>Số lượng</th><th>Trạng thái</th></tr></thead>
-          <tbody>
-            <tr><td class="code">Móc khóa len</td><td>Sản phẩm</td><td>12 cái</td><td><span class="badge b-green">Còn hàng</span></td></tr>
-            <tr><td class="code">Nến thơm</td><td>Sản phẩm</td><td>8 hũ</td><td><span class="badge b-green">Còn hàng</span></td></tr>
-            <tr><td class="code">Len cotton</td><td>Nguyên liệu</td><td>3 cuộn</td><td><span class="badge b-warn">Sắp hết</span></td></tr>
-            <tr><td class="code">Hạt gỗ</td><td>Nguyên liệu</td><td>20 hạt</td><td><span class="badge b-green">Còn hàng</span></td></tr>
-          </tbody>
+          <thead><tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Tồn kho</th><th>Đơn vị</th><th>Đơn giá</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="inventoryRows"><tr><td colspan="9">Đang tải kho...</td></tr></tbody>
         </table>
         </div>
       </div>
@@ -208,31 +169,8 @@
           <div class="h2-sub">Các đơn được giao cho thợ thủ công</div>
         </div>
       </div>
-      <div class="tasks">
-        <div class="card task">
-          <div>
-            <h3>VV-101 · Móc khóa len hình mèo</h3>
-            <p class="meta">Yêu cầu: màu kem, mắt nâu · Số lượng: 2</p>
-            <p>Hạn hoàn thành: 15/12/2026</p>
-          </div>
-          <div class="task-actions">
-            <select aria-label="Cập nhật trạng thái">
-              <option>Cập nhật trạng thái</option>
-              <option>Bắt đầu chế tác</option>
-              <option>Hoàn thành</option>
-            </select>
-          </div>
-        </div>
-        <div class="card task">
-          <div>
-            <h3>VV-102 · Túi len mini</h3>
-            <p class="meta">Yêu cầu: màu xanh rêu, quai dài</p>
-            <p>Hạn hoàn thành: 18/12/2026</p>
-          </div>
-          <div class="task-actions">
-            <button class="btn btn-soft btn-block">Bắt đầu chế tác</button>
-          </div>
-        </div>
+      <div class="tasks" id="craftTaskList">
+        <p>Đang tải đơn chế tác...</p>
       </div>
     </section>
 
@@ -288,14 +226,16 @@
         <button class="btn btn-soft" type="button" onclick="handleLogout()">Đăng xuất</button>
       </div>
     </section>
+
+    <section class="page" id="accounts">
+      <div class="page-head"><div><div class="h2">Quản lý tài khoản</div><div class="h2-sub">Xem tài khoản và phân quyền quản trị hoặc khách hàng</div></div><button class="btn btn-soft" type="button" onclick="loadAccounts()">Tải lại</button></div>
+      <p id="accountsMessage" role="status" style="margin-bottom:16px"></p>
+      <div class="card" style="padding:12px 28px"><div class="table-wrap"><table><thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Phân quyền</th></tr></thead><tbody id="accountRows"><tr><td colspan="4">Đang tải tài khoản...</td></tr></tbody></table></div></div>
+    </section>
   </main>
 </div>
 
-<section class="page standalone" id="tracking">
-  <div class="site"><h1>Đơn hàng của tôi</h1><p class="lead">Theo dõi đơn hàng</p>
-    <div class="card order-card"><h2>Chưa có dữ liệu đơn hàng</h2><p class="desc">Đơn hàng sẽ hiển thị khi chức năng theo dõi được kết nối với máy chủ.</p></div>
-  </div>
-</section>
+
 <dialog id="productDialog" class="product-dialog">
   <form id="productForm" class="product-form" enctype="multipart/form-data">
     <h2 id="productDialogTitle">Thêm sản phẩm</h2>
@@ -304,7 +244,7 @@
     <div class="product-form-grid">
       <label>Loại sản phẩm<input name="loaiSanPham" maxlength="100"></label>
       <label>Chất liệu<input name="chatLieu" maxlength="100"></label>
-      <label>Hình thức bán<input name="hinhThucBan" maxlength="100" placeholder="Bán sẵn / Đặt làm"></label>
+      <label>Hình thức bán<input name="hinhThucBan" maxlength="100" disabled placeholder="Bán sẵn"></label>
       <label>Giá bán<input name="giaBan" type="number" min="0" step="0.01" value="0" required></label>
       <label>Số lượng tồn<input name="soLuongTon" type="number" min="0" step="1" value="0" required></label>
       <label>Trạng thái<select name="trangThai"><option>Đang bán</option><option>Ngừng bán</option></select></label>
@@ -314,6 +254,24 @@
     <label id="removeImageWrap" hidden><input name="xoaHinhAnh" type="checkbox" value="1"> Xóa ảnh hiện tại</label>
     <p id="productFormError" role="alert"></p>
     <div class="product-dialog-actions"><button class="btn btn-soft" type="button" id="cancelProductBtn">Hủy</button><button class="btn" type="submit">Lưu</button></div>
+  </form>
+</dialog>
+
+<dialog id="materialDialog" class="product-dialog">
+  <form id="materialForm" class="product-form">
+    <h2 id="materialDialogTitle">Thêm nguyên liệu</h2>
+    <input type="hidden" name="maNguyenLieu">
+    <label>Tên nguyên liệu *<input name="tenNguyenLieu" maxlength="200" required></label>
+    <div class="product-form-grid">
+      <label>Loại nguyên liệu<input name="loaiNguyenLieu" maxlength="100"></label>
+      <label>Đơn vị tính *<input name="donViTinh" maxlength="50" placeholder="cuộn, kg, cái..." required></label>
+      <label>Số lượng tồn<input name="soLuongTon" type="number" min="0" step="0.001" value="0" required></label>
+      <label>Đơn giá<input name="donGia" type="number" min="0" step="0.01" value="0" required></label>
+      <label>Ngưỡng cảnh báo<input name="nguongCanhBao" type="number" min="0" step="0.001" value="0" required></label>
+    </div>
+    <label>Ghi chú<textarea name="ghiChu" maxlength="1000" rows="3"></textarea></label>
+    <p id="materialFormError" role="alert"></p>
+    <div class="product-dialog-actions"><button class="btn btn-soft" type="button" id="cancelMaterialBtn">Hủy</button><button class="btn" type="submit">Lưu</button></div>
   </form>
 </dialog>
 
@@ -328,9 +286,64 @@
 
 <script src="js/index.js" defer></script>
 <script src="js/auth.js" defer></script>
+<script src="js/accounts.js" defer></script>
 <script src="js/products.js" defer></script>
-<script src="js/orders.js" defer></script>
+<script src="js/orders.js?v=20261218-6" defer></script>
+<script src="js/inventory.js?v=20261218-1" defer></script>
 </body>
+
+<footer class="site-footer">
+    <div class="footer-container">
+
+        <!-- Thông tin cửa hàng -->
+        <div class="footer-info">
+            <h3>Vui Vẻ Handmade</h3>
+            <p>
+                Mang niềm vui và sự sáng tạo đến với
+                những sản phẩm handmade độc đáo.
+            </p>
+        </div>
+
+        <!-- Thông tin liên hệ -->
+        <div class="footer-contact">
+            <h4>Thông tin liên hệ</h4>
+
+            <a href="https://zalo.me/0978926634"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="contact-item zalo">
+                <i class="fa-solid fa-comment-dots"></i>
+                <span>Zalo: 0978926634</span>
+            </a>
+
+            <a href="https://www.facebook.com/vhv.minh/"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="contact-item facebook">
+                <i class="fa-brands fa-facebook"></i>
+                <span>Facebook: Vũ Minh</span>
+            </a>
+
+            <a href="tel:0978926634"
+               class="contact-item phone">
+                <i class="fa-solid fa-phone"></i>
+                <span>Điện thoại: 0978926634</span>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Bản quyền -->
+    <div class="footer-bottom">
+        <p>
+            &copy; 2026 Vui Vẻ Handmade.
+            All rights reserved.
+        </p>
+    </div>
+</footer>
+
+
+
 </html>
 
 

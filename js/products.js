@@ -184,6 +184,7 @@
     image.src = product.hinhAnh || '';
     const fields = document.getElementById('productDetailFields');
     fields.replaceChildren();
+    product.hinhThucBan = "Bán sẵn";
     [
       ['Mã sản phẩm', product.maSanPham], ['Loại sản phẩm', product.loaiSanPham],
       ['Chất liệu', product.chatLieu], ['Hình thức bán', product.hinhThucBan],
@@ -191,7 +192,7 @@
       ['Trạng thái', product.trangThai], ['Mô tả', product.moTa]
     ].forEach(([label, value]) => {
       const term = document.createElement('dt'); term.textContent = label;
-      const description = document.createElement('dd'); description.textContent = value == null || value === '' ? 'Chưa cập nhật' : String(value);
+      const description = document.createElement('dd'); description.textContent = value == null || value === '' ? 'Bán sẵn' : String(value);
       fields.append(term, description);
     });
     detailDialog.showModal();
@@ -205,7 +206,7 @@
     form.elements.tenSanPham.value = product?.tenSanPham || '';
     form.elements.loaiSanPham.value = product?.loaiSanPham || '';
     form.elements.chatLieu.value = product?.chatLieu || '';
-    form.elements.hinhThucBan.value = product?.hinhThucBan || '';
+    form.elements.hinhThucBan.value = 'Bán sẵn';
     form.elements.giaBan.value = product?.giaBan ?? 0;
     form.elements.soLuongTon.value = product?.soLuongTon ?? 0;
     form.elements.trangThai.value = product?.trangThai || 'Đang bán';
@@ -236,6 +237,8 @@
     submit.disabled = true;
     try {
       const body = new FormData(form);
+      // Trường disabled không được FormData gửi lên; hình thức bán luôn là bán sẵn.
+      body.set('hinhThucBan', 'Bán sẵn');
       const id = body.get('maSanPham');
       const path = id ? 'products/update.php' : 'products/add.php';
       const res = await fetch('backend/' + path, { method: 'POST', body, credentials: 'same-origin' });

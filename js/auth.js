@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const ALL_ADMIN = ['dashboard', 'orders', 'custom', 'products', 'inventory', 'tasks', 'reports'];
+  const ALL_ADMIN = ['dashboard', 'orders', 'custom', 'products', 'inventory', 'tasks', 'reports', 'accounts'];
 
   // Trang mỗi vai trò được vào
   const ROLE_PAGES = {

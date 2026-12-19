@@ -1,29 +1,64 @@
-# Vui Vẻ Handmade – Hệ thống quản lý cửa hàng
+# Vui Vẻ Handmade
 
-Hệ thống cửa hàng handmade Vui Vẻ có giao diện riêng cho quản trị viên và khách hàng.
+Ứng dụng web quản lý cửa hàng handmade, gồm khu vực quản trị dành cho nhân viên và khu vực mua sắm, theo dõi đơn dành cho khách hàng. Giao diện được xây dựng bằng HTML, CSS và JavaScript; các chức năng dữ liệu sử dụng PHP và MySQL.
 
-## Các màn hình
+## Chức năng
 
-- **Đăng nhập/đăng ký** (`index.html`): đăng ký khách hàng tạo đồng thời hồ sơ và tài khoản liên kết, sau đó tự đăng nhập.
-- **Quản trị** (`admin.html`): bảng điều khiển, đơn hàng, đặt làm, sản phẩm, kho, chế tác và báo cáo.
-- **Khách hàng** (`customer.html`): xem sản phẩm, gửi yêu cầu đặt làm, theo dõi đơn và tài khoản cá nhân.
-- **Bảng điều khiển**: tổng quan đơn mới, đơn đang chế tác, nguyên liệu cần chú ý.
-- **Đơn hàng**: tìm kiếm và lọc đơn theo trạng thái.
-- **Đặt làm riêng**: ghi nhận yêu cầu sản phẩm theo ý tưởng của khách.
-- **Sản phẩm**: danh sách sản phẩm có sẵn.
-- **Kho & nguyên liệu**: theo dõi số lượng hàng hóa và nguyên vật liệu.
-- **Chế tác**: công việc được giao cho thợ thủ công.
-- **Báo cáo**: doanh thu theo tháng, tách theo hàng có sẵn và đặt làm riêng.
-- **Khách hàng theo dõi đơn**: tiến trình xử lý đơn của khách.
+### Khách hàng
 
+- Đăng ký, đăng nhập và quản lý thông tin tài khoản.
+- Xem sản phẩm đang bán và tạo đơn mua sản phẩm có sẵn.
+- Gửi yêu cầu đặt làm riêng với tên sản phẩm, mô tả, màu sắc, kích thước, số lượng và ngày hẹn.
+- Theo dõi trạng thái đơn, thông tin báo giá và tiền cọc; xác nhận đã thanh toán cọc hoặc hủy yêu cầu khi đơn còn chờ xác nhận.
 
+### Quản trị viên
 
-1. Clone repo:
+- Xem bảng điều khiển tổng quan và danh sách đơn hàng.
+- Tiếp nhận yêu cầu đặt làm, xem thông tin khách và các thông số sản phẩm, báo giá và xác nhận tiền cọc.
+- Quản lý sản phẩm, nguyên vật liệu, tài khoản và vai trò.
+- Theo dõi, cập nhật công việc chế tác.
+- Xem báo cáo doanh thu.
+
+## Công nghệ
+
+- Frontend: HTML, CSS, JavaScript thuần.
+- Backend: PHP.
+- Cơ sở dữ liệu: MySQL.
+
+## Cài đặt và chạy
+
+1. Clone dự án:
+
    ```bash
    git clone https://github.com/hoangphuc-dt/HDT_CK.git
+   cd HDT_CK
    ```
-2. Cấu hình MySQL theo `backend/config/database.example.php` và nạp `database/schema.sql`.
-3. Chạy dự án qua PHP server hoặc Apache, sau đó mở `index.html` qua `http://localhost`.
 
-## Ghi chú
-Đăng nhập/đăng ký, quản lý sản phẩm, đặt đơn bán sẵn, yêu cầu đặt làm riêng và tra cứu đơn dùng backend PHP/MySQL. Đơn bán sẵn trừ tồn kho trong transaction; đơn đặt làm được báo giá trước khi chuyển sang chế tác. Admin cập nhật trạng thái theo đúng luồng đơn. Thanh toán online chưa được tích hợp.
+2. Tạo cơ sở dữ liệu MySQL và nạp cấu trúc từ `database/schema.sql`.
+
+3. Sao chép `backend/config/database.example.php` thành `backend/config/database.php`, sau đó điền thông tin máy chủ, tên cơ sở dữ liệu, tài khoản và mật khẩu MySQL.
+
+4. Đặt dự án trong thư mục máy chủ web có hỗ trợ PHP (chẳng hạn Apache), hoặc chạy máy chủ PHP tích hợp từ thư mục dự án:
+
+   ```bash
+   php -S localhost:8000
+   ```
+
+5. Mở `http://localhost:8000` trên trình duyệt. Không mở trực tiếp các tệp HTML bằng đường dẫn `file://`, vì ứng dụng cần gọi các API PHP.
+
+## Luồng đặt làm riêng
+
+Khách gửi yêu cầu đặt làm và theo dõi đơn trong tài khoản. Quản trị viên xem chi tiết yêu cầu, nhập tổng giá để gửi báo giá; tiền cọc được tính bằng 20% tổng giá. Sau khi khách báo đã thanh toán và quản trị viên xác nhận đã nhận cọc, đơn được chuyển sang quy trình chế tác.
+
+## Cấu trúc chính
+
+- `index.html`: trang đăng nhập và đăng ký.
+- `admin.html`: giao diện quản trị.
+- `customer.html`: giao diện khách hàng.
+- `js/`, `css/`: mã giao diện và xử lý phía trình duyệt.
+- `backend/`: API PHP cho xác thực, đơn hàng, sản phẩm, kho, chế tác và báo cáo.
+- `database/schema.sql`: cấu trúc cơ sở dữ liệu.
+
+## Lưu ý
+
+Thanh toán trực tuyến chưa được tích hợp; việc xác nhận tiền cọc được thực hiện qua trạng thái đơn trong hệ thống.

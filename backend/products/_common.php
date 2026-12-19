@@ -15,7 +15,8 @@ const PRODUCT_TEXT_FIELDS = [
 /** Kiểm tra dữ liệu, chỉ trả về các cột hợp lệ có trong $in (khóa là tên cột trong DB) */
 function parse_product_input(array $in, bool $partial): array
 {
-    $out = [];
+    // Sản phẩm trong mục này luôn được bán sẵn, kể cả khi client không gửi trường disabled.
+    $out = ['hinhThucBan' => 'Bán sẵn'];
 
     foreach (PRODUCT_TEXT_FIELDS as $field => $max) {
         if (!array_key_exists($field, $in)) {
