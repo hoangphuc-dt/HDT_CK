@@ -52,7 +52,6 @@
           <div class="h2">Bảng điều khiển</div>
           <div class="h2-sub">Tổng quan hoạt động cửa hàng hôm nay</div>
         </div>
-        <button class="btn" onclick="go('orders')">+ Tạo đơn hàng</button>
       </div>
 
       <div class="stats dashboard-stats">
@@ -91,7 +90,6 @@
           <option value="">Mọi trạng thái</option>
           <option>Chờ xử lý</option><option>Đã xác nhận</option><option>Đang chế tác</option><option>Chờ giao hàng</option><option>Đang giao</option><option>Hoàn tất</option><option>Đã hủy</option>
         </select>
-        <button class="btn" onclick="go('custom')">+ Tạo đơn</button>
       </div>
       <div class="card" style="padding:12px 28px">
         <div class="table-wrap">
@@ -143,18 +141,18 @@
     <section class="page" id="inventory">
       <div class="page-head">
         <div>
-          <div class="h2">Sản phẩm và kho</div>
-          <div class="h2-sub">Theo dõi hàng hóa và nguyên vật liệu</div>
+          <div class="h2">Kho nguyên liệu</div>
+          <div class="h2-sub">Theo dõi tồn kho và ngưỡng cảnh báo nguyên liệu chế tác</div>
         </div>
       </div>
       <div class="toolbar">
-        <input class="search" id="invSearch" placeholder="Tìm sản phẩm hoặc nguyên liệu" oninput="filterTable('invSearch','invTable')">
+        <input class="search" id="invSearch" placeholder="Tìm nguyên liệu" oninput="filterTable('invSearch','invTable')">
         <button class="btn" id="addMaterialBtn" type="button">+ Thêm nguyên liệu</button>
       </div>
       <div class="card" style="padding:12px 28px">
         <div class="table-wrap">
         <table id="invTable">
-          <thead><tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Tồn kho</th><th>Đơn vị</th><th>Đơn giá</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <thead><tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Tồn kho</th><th>Đơn vị</th><th>Giá nhập / đơn vị</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody id="inventoryRows"><tr><td colspan="9">Đang tải kho...</td></tr></tbody>
         </table>
         </div>
@@ -179,26 +177,29 @@
       <div class="page-head">
         <div>
           <div class="h2">Báo cáo doanh thu</div>
-          <div class="h2-sub">Xem tổng hợp theo khoảng thời gian</div>
+          <div class="h2-sub">Doanh thu từ đơn hoàn tất và tiền nhập nguyên liệu trong kỳ</div>
         </div>
       </div>
       <div class="filters">
         <div class="field">
           <label for="fromM">Từ tháng</label>
-          <select id="fromM"><option>01/2026</option><option>02/2026</option><option>03/2026</option></select>
+          <input id="fromM" type="month" aria-label="Từ tháng">
         </div>
         <div class="field">
           <label for="toM">Đến tháng</label>
-          <select id="toM"><option>02/2026</option><option>03/2026</option><option>12/2026</option></select>
+          <input id="toM" type="month" aria-label="Đến tháng">
         </div>
-        <button class="btn">Xem báo cáo</button>
+        <button class="btn" id="runRevenueReport" type="button">Xem báo cáo</button>
       </div>
 
       <div class="stats">
-        <div class="stat"><div class="k">Tổng doanh thu</div><div class="money">4.250.000₫</div></div>
-        <div class="stat"><div class="k">Hàng có sẵn</div><div class="money">2.800.000₫</div></div>
-        <div class="stat"><div class="k">Đặt làm riêng</div><div class="money">1.450.000₫</div></div>
+        <div class="stat"><div class="k">Tổng giá hàng nhập</div><div class="money" id="reportPurchases">—</div></div>
+        <div class="stat"><div class="k">Giá bán hàng có sẵn</div><div class="money" id="reportReady">—</div></div>
+        <div class="stat"><div class="k">Giá bán hàng đặt làm riêng</div><div class="money" id="reportCustom">—</div></div>
+        <div class="stat"><div class="k">Tổng doanh thu</div><div class="money" id="reportRevenue">—</div></div>
+        <div class="stat"><div class="k">Tổng tiền lãi</div><div class="money" id="reportProfit">—</div></div>
       </div>
+      <p class="h2-sub" id="reportNote">Tiền lãi = doanh thu đơn hoàn tất − tiền nhập nguyên liệu trong kỳ. Chưa phân bổ giá vốn nguyên liệu theo từng sản phẩm.</p>
 
       <div class="card">
         <div class="chart-head">
@@ -266,7 +267,7 @@
       <label>Loại nguyên liệu<input name="loaiNguyenLieu" maxlength="100"></label>
       <label>Đơn vị tính *<input name="donViTinh" maxlength="50" placeholder="cuộn, kg, cái..." required></label>
       <label>Số lượng tồn<input name="soLuongTon" type="number" min="0" step="0.001" value="0" required></label>
-      <label>Đơn giá<input name="donGia" type="number" min="0" step="0.01" value="0" required></label>
+      <label>Giá nhập / đơn vị<input name="donGia" type="number" min="0" step="0.01" value="0" required></label>
       <label>Ngưỡng cảnh báo<input name="nguongCanhBao" type="number" min="0" step="0.001" value="0" required></label>
     </div>
     <label>Ghi chú<textarea name="ghiChu" maxlength="1000" rows="3"></textarea></label>
@@ -290,6 +291,7 @@
 <script src="js/products.js" defer></script>
 <script src="js/orders.js?v=20261218-6" defer></script>
 <script src="js/inventory.js?v=20261218-1" defer></script>
+<script src="js/reports.js" defer></script>
 </body>
 
 <footer class="site-footer">

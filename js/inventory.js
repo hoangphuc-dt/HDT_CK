@@ -7,6 +7,7 @@
   if (!rows || !dialog || !form) return;
 
   const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
+  const quantityFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 });
   const api = window.api;
 
   function addCell(row, value) {
@@ -34,32 +35,19 @@
   async function loadInventory() {
     rows.innerHTML = '<tr><td colspan="9">Đang tải kho...</td></tr>';
     try {
-      const [materialsResponse, productsResponse] = await Promise.all([
-        api('inventory/materials.php'),
-        api('products/get.php?limit=100'),
-      ]);
+      const materialsResponse = await api('inventory/materials.php');
       if (!materialsResponse.success) throw new Error(materialsResponse.message || 'Không tải được nguyên liệu');
-      if (!productsResponse.success) throw new Error(productsResponse.message || 'Không tải được sản phẩm');
       rows.replaceChildren();
       const materials = materialsResponse.data || [];
-      const products = productsResponse.data?.items || [];
-      if (!materials.length && !products.length) {
-        const tr = document.createElement('tr'); const td = addCell(tr, 'Kho chưa có dữ liệu'); td.colSpan = 9; rows.appendChild(tr); return;
+      if (!materials.length) {
+        const tr = document.createElement('tr'); const td = addCell(tr, 'Chưa có nguyên liệu trong kho'); td.colSpan = 9; rows.appendChild(tr); return;
       }
-      products.forEach(product => {
-        const tr = document.createElement('tr');
-        addCell(tr, product.maSanPham); addCell(tr, product.tenSanPham); addCell(tr, 'Sản phẩm');
-        addCell(tr, product.soLuongTon); addCell(tr, 'cái'); addCell(tr, money.format(Number(product.giaBan || 0)));
-        addCell(tr, '—'); addCell(tr, Number(product.soLuongTon) > 0 ? 'Còn hàng' : 'Hết hàng');
-        addCell(tr, 'Quản lý tại mục Sản phẩm');
-        rows.appendChild(tr);
-      });
       materials.forEach(item => {
         const tr = document.createElement('tr');
         tr.dataset.search = [item.maNguyenLieu, item.tenNguyenLieu, item.loaiNguyenLieu, item.donViTinh].join(' ').toLocaleLowerCase('vi');
         addCell(tr, item.maNguyenLieu); addCell(tr, item.tenNguyenLieu); addCell(tr, item.loaiNguyenLieu || 'Nguyên liệu');
-        addCell(tr, item.soLuongTon); addCell(tr, item.donViTinh); addCell(tr, money.format(Number(item.donGia || 0)));
-        addCell(tr, item.nguongCanhBao);
+        addCell(tr, quantityFormat.format(Number(item.soLuongTon || 0))); addCell(tr, item.donViTinh); addCell(tr, money.format(Number(item.donGia || 0)));
+        addCell(tr, quantityFormat.format(Number(item.nguongCanhBao || 0)));
         const status = addCell(tr, Number(item.soLuongTon) <= Number(item.nguongCanhBao) ? 'Cần nhập thêm' : 'Đủ tồn kho');
         if (Number(item.soLuongTon) <= Number(item.nguongCanhBao)) status.className = 'badge b-warn';
         const actions = document.createElement('td');
