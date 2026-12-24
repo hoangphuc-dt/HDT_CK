@@ -175,6 +175,49 @@ CREATE TABLE ChiTietDonHang (
         REFERENCES SanPham(maSanPham)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+- ---------------------------------------------------------------------
+-- PhieuKho
+-- ---------------------------------------------------------------------
+CREATE TABLE PhieuKho (
+    maPhieu       VARCHAR(50)   NOT NULL,
+    loaiPhieu     VARCHAR(50)   NOT NULL,                      -- Nhap / Xuat
+    ngayLap       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    lyDo          VARCHAR(500)  NULL,
+    ghiChu        VARCHAR(1000) NULL,
+    nguoiThucHien VARCHAR(100)  NULL,
+    maDonHang     VARCHAR(50)   NULL,
+    CONSTRAINT PK_PhieuKho PRIMARY KEY (maPhieu),
+    CONSTRAINT FK_PhieuKho_DonHang FOREIGN KEY (maDonHang)
+        REFERENCES DonHang(maDonHang)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- ChiTietPhieuKho
+-- Moi dong chi thuoc ve 1 san pham HOAC 1 nguyen lieu (khong ca hai, khong rong)
+-- ---------------------------------------------------------------------
+CREATE TABLE ChiTietPhieuKho (
+    maChiTietPhieu VARCHAR(50)   NOT NULL,
+    doiTuong       VARCHAR(100)  NULL,                         -- SanPham / NguyenLieu (co the suy ra tu 2 cot ma)
+    soLuong        DECIMAL(18,3) NOT NULL,
+    donGia         DECIMAL(18,2) NOT NULL DEFAULT 0,
+    maPhieu        VARCHAR(50)   NOT NULL,
+    maSanPham      VARCHAR(50)   NULL,
+    maNguyenLieu   VARCHAR(50)   NULL,
+    CONSTRAINT PK_ChiTietPhieuKho PRIMARY KEY (maChiTietPhieu),
+    CONSTRAINT CK_CTPK_soLuong CHECK (soLuong > 0),
+    CONSTRAINT CK_CTPK_donGia  CHECK (donGia >= 0),
+    CONSTRAINT CK_CTPK_doiTuong CHECK (
+        (maSanPham IS NOT NULL AND maNguyenLieu IS NULL)
+        OR (maSanPham IS NULL AND maNguyenLieu IS NOT NULL)
+    ),
+    CONSTRAINT FK_ChiTietPhieuKho_PhieuKho FOREIGN KEY (maPhieu)
+        REFERENCES PhieuKho(maPhieu) ON DELETE CASCADE,
+    CONSTRAINT FK_ChiTietPhieuKho_SanPham FOREIGN KEY (maSanPham)
+        REFERENCES SanPham(maSanPham),
+    CONSTRAINT FK_ChiTietPhieuKho_NguyenVatLieu FOREIGN KEY (maNguyenLieu)
+        REFERENCES NguyenVatLieu(maNguyenLieu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------------------
 -- BaoCaoDoanhThu
 -- ---------------------------------------------------------------------
@@ -202,3 +245,4 @@ CREATE INDEX IX_SanPham_loaiSanPham     ON SanPham(loaiSanPham);
 CREATE INDEX IX_DonHang_ngayTao         ON DonHang(ngayTao);
 CREATE INDEX IX_DonHang_trangThaiDon    ON DonHang(trangThaiDon);
 CREATE INDEX IX_ThanhToan_ngayThanhToan ON ThanhToan(ngayThanhToan);
+CREATE INDEX IX_PhieuKho_ngayLap        ON PhieuKho(ngayLap);

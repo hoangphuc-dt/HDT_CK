@@ -8,6 +8,13 @@
   if (!container && !adminRows) return;
 
   const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
+  const statusClass = status => ({
+    'Chờ xử lý': 'b-gray', 'Chờ xác nhận': 'b-gray', 'Đã xác nhận': 'b-blue',
+    'Chờ khách thanh toán': 'b-gold', 'Chờ xác nhận thanh toán': 'b-gold',
+    'Đang làm': 'b-blue', 'Đang chế tác': 'b-blue', 'Chờ giao hàng': 'b-gold',
+    'Đang giao': 'b-blue', 'Hoàn tất': 'b-green', 'Đã hủy': 'b-red'
+  }[status] || 'b-gray');
+  const statusBadge = status => { const badge = document.createElement('span'); badge.className = `badge ${statusClass(status)}`; badge.textContent = status || '—'; return badge; };
   const dateTime = value => {
     const date = new Date(String(value).replace(' ', 'T'));
     return Number.isNaN(date.getTime()) ? String(value || '') : date.toLocaleString('vi-VN');
@@ -106,7 +113,7 @@
         const card = document.createElement('article'); card.className = 'card customer-order-card';
         const header = document.createElement('div'); header.className = 'customer-order-header';
         const id = document.createElement('h2'); id.textContent = `Đơn ${order.maDonHang}`;
-        const status = document.createElement('span'); status.className = 'badge b-gold'; status.textContent = order.trangThaiDon;
+        const status = statusBadge(order.trangThaiDon);
         header.append(id, status);
         const date = document.createElement('p'); date.className = 'customer-order-date'; date.textContent = `Ngày đặt: ${dateTime(order.ngayTao)}`;
         const type = document.createElement('p'); type.className = 'customer-order-date'; type.textContent = `Loại đơn: ${order.loaiDon}`;
@@ -183,7 +190,7 @@
         row.dataset.search = [order.maDonHang, order.hoTen, order.soDienThoai, order.loaiDon, order.ghiChu, order.yeuCau].join(' ').toLocaleLowerCase('vi');
         [order.maDonHang, order.hoTen, order.soDienThoai || '—', order.loaiDon, dateTime(order.ngayTao), money.format(Number(order.tongTien))]
           .forEach(value => { const cell = document.createElement('td'); cell.textContent = value == null ? '' : String(value); row.appendChild(cell); });
-        const statusCell = document.createElement('td'); statusCell.textContent = order.trangThaiDon; row.appendChild(statusCell);
+        const statusCell = document.createElement('td'); statusCell.appendChild(statusBadge(order.trangThaiDon)); row.appendChild(statusCell);
         const actionCell = document.createElement('td');
         const statusSelect = document.createElement('select'); statusSelect.className = 'order-status-select'; statusSelect.setAttribute('aria-label', 'Trạng thái mới');
         const transitions = order.loaiDon === 'Đặt làm'
@@ -263,7 +270,20 @@
                 await loadCustomWorkflow(); await loadAdminOrders(); await loadDashboard();
               } catch (error) { window.alert(error.message); send.disabled = false; }
             });
-            controls.append(total, depositPreview, send);
+            const reason = document.createElement('textarea'); reason.maxLength = 1000; reason.placeholder = 'Lý do không thể nhận yêu cầu (nếu hủy)'; reason.setAttribute('aria-label', 'Lý do hủy yêu cầu');
+            const reject = document.createElement('button'); reject.type = 'button'; reject.className = 'btn btn-danger'; reject.textContent = 'Hủy yêu cầu';
+            reject.addEventListener('click', async () => {
+              const explanation = reason.value.trim();
+              if (!explanation) { window.alert('Vui lòng nhập lý do hủy để khách hàng được biết'); reason.focus(); return; }
+              if (!window.confirm(`Hủy yêu cầu ${order.maDonHang} và gửi lý do này cho khách?`)) return;
+              reject.disabled = true;
+              try {
+                const result = await window.api('orders/reject_custom.php', 'POST', {maDonHang: order.maDonHang, lyDo: explanation});
+                if (!result.success) throw new Error(result.message || 'Không hủy được yêu cầu');
+                await loadCustomWorkflow(); await loadAdminOrders(); await loadDashboard();
+              } catch (error) { window.alert(error.message); reject.disabled = false; }
+            });
+            controls.append(total, depositPreview, send, reason, reject);
           } else {
             const amount = document.createElement('p'); amount.textContent = `Khách báo đã thanh toán cọc ${money.format(Number(order.tienCoc))}.`;
             const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'btn'; confirm.textContent = 'Xác nhận đã nhận cọc và chuyển chế tác';

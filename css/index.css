@@ -83,6 +83,7 @@ td.num{text-align:right;white-space:nowrap}
 .b-gold{background:#fbf0de;color:#a86b1f}
 .b-green{background:#e4f1e8;color:#3d6b54}
 .b-blue{background:#e3eff6;color:#2f627e}
+.b-red{background:#f8e5e3;color:#a63d35}
 .b-warn{background:#fbe9dc;color:#a0531c}
 
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px}
